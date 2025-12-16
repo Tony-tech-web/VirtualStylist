@@ -1,0 +1,40 @@
+Image: images.jpg
+Gender: Male
+Shape: Slim
+Outfit: Slim-fit shirt with chinos
+---
+Image: images.jpg
+Gender: Male
+Shape: Slim
+Outfit: Button-down shirt with blazer and dress pants
+---
+ImagePath: C:\Users\Anthony\Downloads\images.jpg
+Gender: Male
+Shape: Slim
+Outfit: Slim-fit shirt with chinos
+---
+ImagePath: C:\Users\Anthony\Downloads\images.jpg
+Gender: Male
+Shape: Slim
+Outfit: Slim-fit shirt with chinos
+---
+ImagePath: C:\Users\Anthony\Downloads\images.jpg
+Gender: Male
+Shape: Slim
+Outfit: Slim-fit shirt with chinos
+---
+ImagePath: C:\Users\Anthony\Pictures\Camera Roll\WIN_20251216_18_59_58_Pro.jpg
+Gender: Male
+Shape: Slim
+Outfit: Slim-fit shirt with chinos
+---
+ImagePath: C:\Users\Anthony\Pictures\Camera Roll\WIN_20251216_18_59_58_Pro.jpg
+Gender: Male
+Shape: Slim
+Outfit: Slim-fit shirt with chinos
+---
+ImagePath: C:\Users\Anthony\Pictures\Camera Roll\WIN_20251216_18_59_58_Pro.jpg
+Gender: Male
+Shape: Slim
+Outfit: Slim-fit shirt with chinos
+---

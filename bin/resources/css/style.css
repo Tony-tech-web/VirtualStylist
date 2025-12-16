@@ -1,0 +1,106 @@
+/* Root container styling with background image */
+.root {
+    -fx-font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    -fx-background-image: url("backgrounds/youtube-bg.jpg");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center center;
+    -fx-padding: 20;
+}
+
+/* Top bar styling */
+.top-bar {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-padding: 10 15;
+    -fx-spacing: 15;
+    -fx-alignment: center-left;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 0, 2);
+}
+
+/* Side menu styling */
+.side-menu {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-padding: 15;
+    -fx-spacing: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 4, 0, 0, 2);
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: #007ACC;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 8 15 8 15;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 2, 0, 0, 1);
+}
+
+.button:hover {
+    -fx-background-color: #005A9E;
+}
+
+/* Labels */
+.label {
+    -fx-font-size: 16px;
+    -fx-text-fill: #333333;
+    -fx-padding: 5 0 5 0;
+}
+
+/* ComboBoxes */
+.combo-box {
+    -fx-font-size: 14px;
+    -fx-pref-width: 200px;
+    -fx-background-radius: 5;
+    -fx-padding: 5;
+}
+
+/* ImageView (e.g., outfit display) */
+.image-view {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 2);
+    -fx-padding: 10 0 10 0;
+    -fx-border-radius: 10;
+    -fx-border-color: transparent;
+}
+
+/* TextArea for History */
+.text-area {
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 13px;
+    -fx-control-inner-background: #fefefe;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ccc;
+    -fx-border-radius: 5;
+    -fx-padding: 10;
+}
+
+/* VBox for History entries */
+.history-entry {
+    -fx-padding: 8;
+    -fx-border-color: #ddd;
+    -fx-border-width: 0 0 1 0;
+    -fx-background-color: #f4faff;
+}
+
+.history-info {
+    -fx-font-family: monospace;
+    -fx-font-size: 13px;
+    -fx-text-fill: #222222;
+}
+
+/* ScrollPane if you add one for history */
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+
+/* Alerts */
+.dialog-pane {
+    -fx-font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    -fx-font-size: 14px;
+}
+
+/* Main content scroll styling */
+.main-content {
+    -fx-background-color: transparent;
+}
