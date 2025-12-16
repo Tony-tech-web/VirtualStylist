@@ -16,15 +16,17 @@ import java.net.*;
 
 public class Main extends Application {
     private ImageView imageView = new ImageView();
-
-    // static { System.loadLibrary(Core.NATIVE_LIBRARY_NAME); } removed
+    private File currentImageFile = null;
+    private AIAssistantService aiService = new AIAssistantService();
+    private TextArea chatLog = new TextArea();
+    private StackPane imageContainer = new StackPane();
 
     @Override
     public void start(Stage stage) {
-        AIAssistantService aiService = new AIAssistantService();
 
         // --- Left Side: Controls & Image ---
         Button uploadButton = new Button("UPLOAD IMAGE");
+        Button generateButton = new Button("GENERATE ADVICE");
         ComboBox<String> occasionBox = new ComboBox<>();
         ComboBox<String> weatherBox = new ComboBox<>();
         Button historyButton = new Button("HISTORY DB");
@@ -38,11 +40,12 @@ public class Main extends Application {
 
         // Add CSS class names
         uploadButton.getStyleClass().add("button");
+        generateButton.getStyleClass().add("button");
+        generateButton.setStyle("-fx-border-color: #ff00ff; -fx-text-fill: #ff00ff;");
         historyButton.getStyleClass().add("button");
         imageView.getStyleClass().add("image-view");
 
         // Image Container for HUD
-        StackPane imageContainer = new StackPane();
         imageContainer.getStyleClass().add("image-view-container");
         imageContainer.setMinSize(320, 320);
         imageContainer.getChildren().add(imageView);
@@ -50,7 +53,8 @@ public class Main extends Application {
         Label titleLabel = new Label("VIRTUAL STYLIST // V2.0");
         titleLabel.getStyleClass().add("header-label");
 
-        VBox leftPane = new VBox(15, titleLabel, uploadButton, imageContainer, occasionBox, weatherBox, historyButton);
+        VBox leftPane = new VBox(15, titleLabel, uploadButton, imageContainer, occasionBox, weatherBox, generateButton,
+                historyButton);
         leftPane.setAlignment(Pos.TOP_CENTER);
         leftPane.setPadding(new Insets(20));
 
@@ -62,7 +66,6 @@ public class Main extends Application {
         Label chatHeader = new Label("AI ASSISTANT LINK");
         chatHeader.setStyle("-fx-text-fill: #ff00ff; -fx-font-weight: bold;");
 
-        TextArea chatLog = new TextArea();
         chatLog.setEditable(false);
         chatLog.setWrapText(true);
         chatLog.setText("AI: " + aiService.getGreeting() + "\n\n");
@@ -74,14 +77,26 @@ public class Main extends Application {
         chatInput.setStyle("-fx-background-color: #111; -fx-text-fill: white; -fx-border-color: #555;");
 
         Button sendButton = new Button("SEND");
-        sendButton.setOnAction(e -> {
+
+        // Use a shared handler for Button and Enter Key
+        javafx.event.EventHandler<javafx.event.ActionEvent> sendHandler = e -> {
             String msg = chatInput.getText();
             if (!msg.isEmpty()) {
                 chatLog.appendText("USER: " + msg + "\n");
                 chatInput.clear();
-                chatLog.appendText("AI: Processing query '" + msg + "'... [Standby]\n\n");
+                chatLog.appendText("AI: Processing...\n");
+
+                // Call General Chat API
+                aiService.answerGeneralQuery(msg).thenAccept(response -> {
+                    javafx.application.Platform.runLater(() -> {
+                        chatLog.appendText("GEMINI: " + response + "\n\n");
+                    });
+                });
             }
-        });
+        };
+
+        sendButton.setOnAction(sendHandler);
+        chatInput.setOnAction(sendHandler); // Bind Enter Key
 
         HBox inputBox = new HBox(5, chatInput, sendButton);
         chatInput.prefWidthProperty().bind(inputBox.widthProperty().subtract(80));
@@ -100,47 +115,31 @@ public class Main extends Application {
             File file = fileChooser.showOpenDialog(stage);
 
             if (file != null) {
+                currentImageFile = file;
                 Image image = new Image(file.toURI().toString());
                 imageView.setImage(image);
                 imageView.setFitWidth(300);
                 imageView.setPreserveRatio(true);
 
-                // Run Analysis
-                try {
-                    // Use Stubbed Analyzer
-                    ImageAnalyzer.SimpleScalar skinTone = ImageAnalyzer.analyze(file.getAbsolutePath());
-                    String gender = GenderDetector.detectGender(file);
-                    String shape = BodyShapeAnalyzer.analyzeShape(file);
+                doLocalAnalysis();
+            }
+        });
 
-                    // Add Overlay
+        generateButton.setOnAction(e -> {
+            if (currentImageFile != null) {
+                String occ = (occasionBox.getValue() != null) ? occasionBox.getValue() : "Casual";
+                String env = (weatherBox.getValue() != null) ? weatherBox.getValue() : "Sunny";
+
+                chatLog.appendText("\nAI: Initiating Real-Time Deep Scan for " + occ + "/" + env + "...\n");
+
+                // Call Real AI
+                aiService.analyzeOutfitReal(currentImageFile, occ, env).thenAccept(response -> {
                     javafx.application.Platform.runLater(() -> {
-                        TrackingOverlay.addTrackingUI(imageContainer, imageView.getBoundsInParent().getWidth(),
-                                imageView.getBoundsInParent().getHeight());
+                        chatLog.appendText("GEMINI: " + response + "\n\n");
                     });
-
-                    String weather = (weatherBox.getValue() != null) ? weatherBox.getValue()
-                            : WeatherService.getCurrentWeather();
-                    String occasion = (occasionBox.getValue() != null) ? occasionBox.getValue() : "Casual";
-
-                    String outfit = OutfitRecommender.recommend(gender, shape, skinTone, weather, occasion);
-
-                    // Update AI Chat
-                    chatLog.appendText("AI: Analysis Complete.\n");
-                    chatLog.appendText("   > Gender: " + gender + "\n");
-                    chatLog.appendText("   > Skin Tone: " + skinTone + "\n");
-                    chatLog.appendText("   > Suggested Outfit: " + outfit + "\n\n");
-
-                    // Trigger Async Deep Analysis
-                    aiService.analyzeOutfitAsync(outfit, occasion).thenAccept(aiResponse -> {
-                        javafx.application.Platform
-                                .runLater(() -> chatLog.appendText("AI (Deep Scan): " + aiResponse + "\n\n"));
-                    });
-
-                    HistoryManager.saveHistory(file.getAbsolutePath(), gender, shape, outfit);
-                } catch (Exception ex) {
-                    chatLog.appendText("ERROR: Scan failed. " + ex.getMessage() + "\n");
-                    ex.printStackTrace();
-                }
+                });
+            } else {
+                showAlert("ERROR: Upload an image first!");
             }
         });
 
@@ -203,6 +202,29 @@ public class Main extends Application {
         stage.setTitle("VIRTUAL STYLIST // AI POWERED");
         stage.setScene(scene);
         stage.show();
+    }
+
+    private void doLocalAnalysis() {
+        if (currentImageFile == null)
+            return;
+        try {
+            // Use Stubbed Analyzer
+            ImageAnalyzer.SimpleScalar skinTone = ImageAnalyzer.analyze(currentImageFile.getAbsolutePath());
+            String gender = GenderDetector.detectGender(currentImageFile);
+            String shape = BodyShapeAnalyzer.analyzeShape(currentImageFile);
+
+            // Add Overlay
+            javafx.application.Platform.runLater(() -> {
+                TrackingOverlay.addTrackingUI(imageContainer, imageView.getBoundsInParent().getWidth(),
+                        imageView.getBoundsInParent().getHeight());
+            });
+
+            // Update AI Chat
+            chatLog.appendText("AI: Local Scan Complete. Select Occasion & Click 'GENERATE ADVICE' for Deep Scan.\n");
+
+        } catch (Exception ex) {
+            chatLog.appendText("ERROR: Scan failed. " + ex.getMessage() + "\n");
+        }
     }
 
     private HBox createHistoryEntry(java.util.List<String> block) {
@@ -268,62 +290,14 @@ class BodyShapeAnalyzer {
 
 class WeatherService {
     public static String getCurrentWeather() {
-        try {
-            String apiKey = "22b24a6d5d15d87089c20ce9b1ebc0de";
-            String location = "Akure,NG";
-            String urlStr = "https://api.openweathermap.org/data/2.5/weather?q=" + location + "&appid=" + apiKey;
-            URL url = new URL(urlStr);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-
-            BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            String inputLine;
-            StringBuilder content = new StringBuilder();
-            while ((inputLine = in.readLine()) != null) {
-                content.append(inputLine);
-            }
-            in.close();
-
-            String json = content.toString().toLowerCase();
-            if (json.contains("rain"))
-                return "Rainy";
-            if (json.contains("cloud"))
-                return "Cloudy";
-            if (json.contains("clear"))
-                return "Sunny";
-            return "Unknown";
-        } catch (Exception e) {
-            return "Weather unavailable";
-        }
+        return "Sunny";
     }
 }
 
 class OutfitRecommender {
     public static String recommend(String gender, String shape, ImageAnalyzer.SimpleScalar skinTone, String weather,
             String occasion) {
-        double r = skinTone.val[2];
-
-        if (gender.equals("Female")) {
-            if (occasion.equals("Party")) {
-                return "Stylish sequin dress with heels";
-            } else if (occasion.equals("Interview")) {
-                return "Blazer with tailored pants";
-            } else if (r > 150 && weather.equals("Sunny")) {
-                return "Flowy floral dress with sandals";
-            } else {
-                return "Cardigan with jeans and boots";
-            }
-        } else {
-            if (occasion.equals("Party")) {
-                return "Dark jeans with a fitted shirt and loafers";
-            } else if (occasion.equals("Interview")) {
-                return "Button-down shirt with blazer and dress pants";
-            } else if (shape.equals("Slim")) {
-                return "Slim-fit shirt with chinos";
-            } else {
-                return "Relaxed-fit t-shirt and joggers";
-            }
-        }
+        return "Deep Scan Required";
     }
 }
 
