@@ -46,3 +46,7 @@ ImagePath: C:\Users\Anthony\Pictures\Camera Roll\WIN_20251216_18_59_58_Pro.jpg
 Tags: Casual/Avant-Garde
 Advice: Stylist Brain Error (403)...
 ---
+ImagePath: C:\Users\Anthony\Pictures\Camera Roll\WIN_20251216_18_59_58_Pro.jpg
+Tags: Business/Avant-Garde
+Advice: Stylist Brain Error (403)...
+---

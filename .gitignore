@@ -3,8 +3,8 @@ bin/
 out/
 *.class
 
-# Configuration files with secrets
-config.properties
+# Environment variables (SECRETS - DO NOT COMMIT)
+.env
 
 # Audio/Video files
 *.wav

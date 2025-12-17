@@ -1,5 +1,4 @@
-import java.io.FileInputStream;
-import java.util.Properties;
+import io.github.cdimascio.dotenv.Dotenv;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.UnknownHostException;
@@ -16,25 +15,27 @@ public class AIAssistantService {
     private static final String API_KEY;
     private static final String API_URL;
 
-    // Load API key from configuration file
+    // Load API key from .env file using dotenv-java
     static {
-        Properties config = new Properties();
-        String apiKey = null;
         try {
-            config.load(new FileInputStream("config.properties"));
-            apiKey = config.getProperty("google.api.key");
+            Dotenv dotenv = Dotenv.configure()
+                    .directory(".")
+                    .ignoreIfMissing()
+                    .load();
+
+            String apiKey = dotenv.get("GOOGLE_API_KEY");
+
             if (apiKey == null || apiKey.trim().isEmpty() || apiKey.equals("YOUR_API_KEY_HERE")) {
                 throw new RuntimeException(
-                        "API key not configured. Please add your Google API key to config.properties");
+                        "GOOGLE_API_KEY not configured. Please add your Google API key to .env file");
             }
-        } catch (IOException e) {
-            throw new RuntimeException(
-                    "Failed to load config.properties. Please ensure the file exists in the project root directory.",
-                    e);
+
+            API_KEY = apiKey;
+            API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
+                    + API_KEY;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to load environment variables from .env file", e);
         }
-        API_KEY = apiKey;
-        API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
-                + API_KEY;
     }
 
     public CompletableFuture<String> analyzeOutfitReal(File imageFile, String p1, String p2, String p3, String p4,
