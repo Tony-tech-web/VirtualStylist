@@ -181,6 +181,7 @@ public class Main extends Application {
                 aiService.processAudioInput(audio).thenAccept(response -> {
                     javafx.application.Platform.runLater(() -> {
                         chatLog.appendText("Assistant: " + response + "\n\n");
+                        // Temporarily using Windows TTS (ElevenLabs account flagged)
                         TextToSpeech.speak(response);
                         openChat();
                     });
@@ -242,7 +243,8 @@ public class Main extends Application {
                 aiService.analyzeOutfitReal(currentImageFile, sp1, sp2, sp3, sp4, sp5).thenAccept(response -> {
                     javafx.application.Platform.runLater(() -> {
                         chatLog.appendText("Assistant: " + response + "\n\n");
-                        TextToSpeech.speak(response);
+                        // Use ElevenLabs with Rachel voice (calm, warm)
+                        ElevenLabsTTS.speak(response, "21m00Tcm4TlvDq8ikWAM");
                         HistoryManager.saveHistory(currentImageFile.getAbsolutePath(), sp1 + "/" + sp2, response);
                     });
                 });
@@ -273,6 +275,7 @@ public class Main extends Application {
             aiService.answerGeneralQuery(msg).thenAccept(response -> {
                 javafx.application.Platform.runLater(() -> {
                     chatLog.appendText("Assistant: " + response + "\n\n");
+                    // Temporarily using Windows TTS (ElevenLabs account flagged)
                     TextToSpeech.speak(response);
                     openChat();
                 });
