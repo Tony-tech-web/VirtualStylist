@@ -1,0 +1,25 @@
+# Java build artifacts
+bin/
+out/
+*.class
+
+# Configuration files with secrets
+config.properties
+
+# Audio/Video files
+*.wav
+*.mp4
+*.avi
+
+# Test outputs
+test_output.txt
+models_response.json
+
+# IDE files
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db

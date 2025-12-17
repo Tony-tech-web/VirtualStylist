@@ -1,0 +1,6 @@
+# Virtual Stylist Configuration Template
+# Copy this file to config.properties and add your actual API key
+
+# Google Gemini API Key
+# Get your key from: https://aistudio.google.com/
+google.api.key=YOUR_API_KEY_HERE

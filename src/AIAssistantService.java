@@ -1,155 +1,215 @@
-import java.io.*;
-import java.net.*;
-import java.nio.file.Files;
+import java.io.FileInputStream;
+import java.util.Properties;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.UnknownHostException;
+import java.net.SocketTimeoutException;
+import java.io.OutputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.Base64;
+import java.io.File;
+import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class AIAssistantService {
+    private static final String API_KEY;
+    private static final String API_URL;
 
-    private static final String API_KEY = "AIzaSyC69z9GcSqlZ2oVAgoN0r3cr26_718A8Zw";
-    // Using gemini-2.5-flash as requested by user
-    private static final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
-            + API_KEY;
-
-    public String getGreeting() {
-        return "System Online. Gemini AI Connected. Ready to analyze style.";
+    // Load API key from configuration file
+    static {
+        Properties config = new Properties();
+        String apiKey = null;
+        try {
+            config.load(new FileInputStream("config.properties"));
+            apiKey = config.getProperty("google.api.key");
+            if (apiKey == null || apiKey.trim().isEmpty() || apiKey.equals("YOUR_API_KEY_HERE")) {
+                throw new RuntimeException(
+                        "API key not configured. Please add your Google API key to config.properties");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to load config.properties. Please ensure the file exists in the project root directory.",
+                    e);
+        }
+        API_KEY = apiKey;
+        API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
+                + API_KEY;
     }
 
-    // --- Image Analysis (Vision) ---
-    public CompletableFuture<String> analyzeOutfitReal(File imageFile, String occasion, String weather) {
+    public CompletableFuture<String> analyzeOutfitReal(File imageFile, String p1, String p2, String p3, String p4,
+            String p5) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                if (imageFile == null || !imageFile.exists()) {
-                    return "Error: No image source found.";
-                }
+                if (!imageFile.exists())
+                    return "Error: Image file not found.";
 
-                String base64Image = encodeImageToBase64(imageFile);
-                if (base64Image == null)
-                    return "Error: Failed to encode image.";
+                String base64Image = encodeFileToBase64(imageFile);
 
-                // Contextual Prompt
-                String promptText = "First, verify if there is a person in this image. If no person is clearly visible, reply 'NO_PERSON'. "
-                        +
-                        "If there is a person, act as a high-end futuristic fashion stylist. " +
-                        "Analyze their outfit for a '" + occasion + "' in '" + weather + "' weather. " +
-                        "Give a score out of 10 and 2 specific improvements. Keep it brief (under 50 words).";
+                // New 5-Point System Prompt
+                String promptText = "Analyze this outfit using the V3.0 Stylist Protocol. \n" +
+                        "1. Occasion Protocol: " + p1 + "\n" +
+                        "2. Style Signature: " + p2 + "\n" +
+                        "3. Form & Flow: " + p3 + "\n" +
+                        "4. Chromatic Compass: " + p4 + "\n" +
+                        "5. Comfort Quotient: " + p5 + "\n" +
+                        "Provide a sophisticated, concise critique and 3 specific actionable improvements. Address the user with style and warmth.";
 
-                String jsonPayload = createJsonPayloadWithImage(promptText, base64Image);
+                String jsonPayload = createJsonPayload(promptText, base64Image, "image/jpeg");
                 return sendApiRequest(jsonPayload);
 
             } catch (Exception e) {
                 e.printStackTrace();
-                return "System Error: " + e.getMessage();
+                return "Analysis Failed: " + e.getMessage();
             }
         });
     }
 
-    // --- General Chat (Text) ---
     public CompletableFuture<String> answerGeneralQuery(String userMessage) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                // Style Persona Prompt
-                String promptText = "You are a Futuristic Virtual Stylist AI. Answer this user query briefly and stylishly: "
+                // Warm Stylist Persona
+                String promptText = "You are a warm, helpful, and ultra-stylish Virtual Stylist. Answer this fashion query: "
                         + userMessage;
-
                 String jsonPayload = createJsonPayloadTextOnly(promptText);
                 return sendApiRequest(jsonPayload);
-
             } catch (Exception e) {
                 e.printStackTrace();
-                return "System Error: " + e.getMessage();
+                return "Fashion Link Error: " + e.getMessage();
             }
         });
     }
 
-    // --- Helper Methods ---
+    public CompletableFuture<String> processAudioInput(File audioFile) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                if (audioFile == null || !audioFile.exists())
+                    return "Error: Audio feed empty.";
+                String base64Audio = encodeFileToBase64(audioFile);
+                String promptText = "Listen to this user query. Respond as a warm Virtual Stylist.";
+                String jsonPayload = createJsonPayload(promptText, base64Audio, "audio/wav");
+                return sendApiRequest(jsonPayload);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return "Audio Processing Failure: " + e.getMessage();
+            }
+        });
+    }
 
     private String sendApiRequest(String jsonPayload) throws IOException {
-        URL url = new URL(API_URL);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setRequestMethod("POST");
-        conn.setRequestProperty("Content-Type", "application/json");
-        conn.setDoOutput(true);
+        int retries = 3;
+        while (retries > 0) {
+            try {
+                URL url = new URL(API_URL);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(12000);
 
-        try (OutputStream os = conn.getOutputStream()) {
-            byte[] input = jsonPayload.getBytes("utf-8");
-            os.write(input, 0, input.length);
-        }
+                try (OutputStream os = conn.getOutputStream()) {
+                    byte[] input = jsonPayload.getBytes("utf-8");
+                    os.write(input, 0, input.length);
+                }
 
-        int code = conn.getResponseCode();
-        BufferedReader br;
-        if (code >= 200 && code < 300) {
-            br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "utf-8"));
-        } else {
-            br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), "utf-8"));
-        }
+                int code = conn.getResponseCode();
+                BufferedReader br;
+                if (code >= 200 && code < 300) {
+                    br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "utf-8"));
+                } else {
+                    br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), "utf-8"));
+                }
 
-        StringBuilder response = new StringBuilder();
-        String responseLine;
-        while ((responseLine = br.readLine()) != null) {
-            response.append(responseLine.trim());
-        }
+                StringBuilder response = new StringBuilder();
+                String responseLine;
+                while ((responseLine = br.readLine()) != null) {
+                    response.append(responseLine.trim());
+                }
 
-        String rawJson = response.toString();
+                if (code != 200) {
+                    System.err.println("API Error " + code + ": " + response); // Log for debug
+                    return "Stylist Brain Error (" + code + ")";
+                }
 
-        if (code != 200) {
-            return "API Error (" + code + "): " + rawJson;
-        }
+                return extractTextFromGeminiResponse(response.toString());
 
-        return extractTextFromGeminiResponse(rawJson);
-    }
-
-    private String encodeImageToBase64(File file) {
-        try {
-            byte[] fileContent = Files.readAllBytes(file.toPath());
-            return Base64.getEncoder().encodeToString(fileContent);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    private String createJsonPayloadWithImage(String text, String base64Image) {
-        String escapedText = text.replace("\"", "\\\"").replace("\n", "\\n");
-        return "{\n" +
-                "  \"contents\": [{\n" +
-                "    \"parts\": [\n" +
-                "      { \"text\": \"" + escapedText + "\" },\n" +
-                "      { \"inline_data\": {\n" +
-                "          \"mime_type\": \"image/jpeg\",\n" +
-                "          \"data\": \"" + base64Image + "\"\n" +
-                "        }\n" +
-                "      }\n" +
-                "    ]\n" +
-                "  }]\n" +
-                "}";
-    }
-
-    // New payload maker for text-only chat
-    private String createJsonPayloadTextOnly(String text) {
-        String escapedText = text.replace("\"", "\\\"").replace("\n", "\\n");
-        return "{\n" +
-                "  \"contents\": [{\n" +
-                "    \"parts\": [\n" +
-                "      { \"text\": \"" + escapedText + "\" }\n" +
-                "    ]\n" +
-                "  }]\n" +
-                "}";
-    }
-
-    private String extractTextFromGeminiResponse(String json) {
-        try {
-            Pattern p = Pattern.compile("\"text\"\\s*:\\s*\"(.*?)\"");
-            Matcher m = p.matcher(json);
-            if (m.find()) {
-                String extracted = m.group(1);
-                return extracted.replace("\\n", "\n").replace("\\\"", "\"");
+            } catch (UnknownHostException | SocketTimeoutException e) {
+                System.err.println("Network Glitch: " + e.getMessage() + ". Retrying...");
+                retries--;
+                if (retries == 0)
+                    return "Connection Failed. Please check your internet.";
+                try {
+                    Thread.sleep(1500);
+                } catch (InterruptedException ignored) {
+                }
             }
-        } catch (Exception e) {
-            return "Parsing Error: Could not read AI response.";
         }
-        return "AI Response Unreadable (Raw): " + json.substring(0, Math.min(json.length(), 100)) + "...";
+        return "Unknown Network Error";
+    }
+
+    private String encodeFileToBase64(File file) throws IOException {
+        byte[] fileContent = java.nio.file.Files.readAllBytes(file.toPath());
+        return Base64.getEncoder().encodeToString(fileContent);
+    }
+
+    private String createJsonPayload(String text, String base64Data, String mimeType) {
+        // Safe JSON construction
+        String cleanText = text.replace("\"", "\\\"").replace("\n", " ");
+        return "{"
+                + "\"contents\": [{"
+                + "\"parts\": ["
+                + "{\"text\": \"" + cleanText + "\"},"
+                + "{\"inline_data\": {\"mime_type\": \"" + mimeType + "\", \"data\": \"" + base64Data + "\"}}"
+                + "]"
+                + "}]"
+                + "}";
+    }
+
+    private String createJsonPayloadTextOnly(String text) {
+        String cleanText = text.replace("\"", "\\\"").replace("\n", " ");
+        return "{"
+                + "\"contents\": [{"
+                + "\"parts\": ["
+                + "{\"text\": \"" + cleanText + "\"}"
+                + "]"
+                + "}]"
+                + "}";
+    }
+
+    private String extractTextFromGeminiResponse(String jsonResponse) {
+        // Quick & Dirty parsing to avoid heavy JSON libraries
+        int textIndex = jsonResponse.indexOf("\"text\": \"");
+        if (textIndex != -1) {
+            int startIndex = textIndex + 9;
+            int endIndex = jsonResponse.indexOf("\"", startIndex);
+            // Handle escaped quotes in response if possible, but basic substring is usually
+            // enough for simple replies
+            // A better way is needed for complex responses, but this suffices for the MVP.
+            // Better Robustness:
+            StringBuilder sb = new StringBuilder();
+            boolean escaped = false;
+            for (int i = startIndex; i < jsonResponse.length(); i++) {
+                char c = jsonResponse.charAt(i);
+                if (escaped) {
+                    if (c == 'n')
+                        sb.append('\n');
+                    else if (c == '\"')
+                        sb.append('\"');
+                    else
+                        sb.append(c);
+                    escaped = false;
+                } else {
+                    if (c == '\\')
+                        escaped = true;
+                    else if (c == '\"')
+                        break; // End of string
+                    else
+                        sb.append(c);
+                }
+            }
+            return sb.toString();
+        }
+        return "Stylist is speechless. (Parse Error)";
     }
 }

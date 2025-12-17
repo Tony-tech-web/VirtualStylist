@@ -1,120 +1,140 @@
-/* Futuristic Virtual Stylist Theme */
-
-/* Root container styling */
+/* Modern Dark Card Theme (Refined Utils) */
 .root {
-  -fx-font-family: "Segoe UI", "Roboto", sans-serif;
-  /* Deep dark background with a subtle gradient */
-  -fx-background-color: linear-gradient(to bottom right, #050510, #1a1a2e);
-  -fx-padding: 20;
+    -fx-background-color: #0b1120; 
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
 }
 
-/* Top bar styling - Glassmorphism */
-.top-bar {
-  -fx-background-color: rgba(20, 20, 40, 0.7);
-  -fx-background-radius: 15;
-  -fx-border-color: rgba(0, 255, 255, 0.3);
-  -fx-border-radius: 15;
-  -fx-border-width: 1;
-  -fx-padding: 10 15;
-  -fx-spacing: 15;
-  -fx-alignment: center-left;
-  -fx-effect: dropshadow(three-pass-box, rgba(0, 255, 255, 0.2), 10, 0, 0, 0);
-}
-
-/* Buttons - Neon Style */
-.button {
-  -fx-background-color: rgba(0, 255, 255, 0.1);
-  -fx-text-fill: #00ffff;
-  -fx-font-weight: bold;
-  -fx-font-size: 14px;
-  -fx-padding: 10 20;
-  -fx-background-radius: 5;
-  -fx-border-color: #00ffff;
-  -fx-border-radius: 5;
-  -fx-cursor: hand;
-  -fx-transition: all 0.3s;
-}
-
-.button:hover {
-  -fx-background-color: rgba(0, 255, 255, 0.3);
-  -fx-effect: dropshadow(gaussian, #00ffff, 10, 0.5, 0, 0);
-}
-
-.button:pressed {
-  -fx-background-color: rgba(0, 255, 255, 0.5);
-}
-
-/* Labels */
 .label {
-  -fx-font-size: 14px;
-  -fx-text-fill: #e0e0e0;
-  -fx-font-family: "Consolas", monospace; /* Tech look */
+    -fx-text-fill: #cbd5e1;
+    -fx-font-weight: bold;
+    -fx-font-smoothing-type: lcd;
 }
 
 .header-label {
-  -fx-font-size: 24px;
-  -fx-text-fill: #ffffff;
-  -fx-effect: dropshadow(gaussian, #00ffff, 5, 0, 0, 0);
-  -fx-font-weight: bold;
+    -fx-font-size: 28px;
+    -fx-font-weight: 700;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 2);
 }
 
-/* Chat/Assistant Area */
-.chat-area {
-  -fx-background-color: rgba(0, 0, 0, 0.5);
-  -fx-border-color: #ff00ff; /* Magenta Native/AI accent */
-  -fx-border-width: 1;
-  -fx-border-radius: 10;
-  -fx-background-radius: 10;
-  -fx-padding: 10;
+/* Card Containers */
+.settings-card, .chat-area, .image-view-container {
+    -fx-background-color: rgba(30, 41, 59, 0.5); 
+    -fx-border-color: rgba(255, 255, 255, 0.1); 
+    -fx-border-width: 1px;
+    -fx-background-radius: 25; /* More rounded */
+    -fx-border-radius: 25;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 15, 0, 0, 4);
 }
 
-.chat-bubble-user {
-  -fx-background-color: rgba(0, 255, 255, 0.2);
-  -fx-background-radius: 15 15 0 15;
-  -fx-text-fill: white;
-  -fx-padding: 8;
-}
-
-.chat-bubble-ai {
-  -fx-background-color: rgba(255, 0, 255, 0.2);
-  -fx-background-radius: 15 15 15 0;
-  -fx-text-fill: white;
-  -fx-padding: 8;
-}
-
-/* ComboBoxes */
-.combo-box {
-  -fx-background-color: rgba(255, 255, 255, 0.05);
-  -fx-border-color: #00ffff;
-  -fx-border-radius: 5;
-  -fx-background-radius: 5;
-  -fx-text-fill: white;
-  -fx-pref-width: 200px;
-}
-
-.combo-box .list-cell {
-  -fx-text-fill: white;
-  -fx-background-color: #1a1a2e;
-}
-
-.combo-box .list-cell:hover {
-  -fx-background-color: #00ffff;
-  -fx-text-fill: black;
-}
-
-/* ImageView */
+/* Image Container */
 .image-view-container {
-  -fx-border-color: #00ffff;
-  -fx-border-width: 2;
-  -fx-border-style: segments(10, 5); /* Dashed/Tech look */
-  -fx-padding: 5;
-  -fx-effect: dropshadow(gaussian, #00ffff, 10, 0, 0, 0);
+    -fx-border-style: solid;
+    -fx-transition: all 0.3s ease-out;
+}
+.image-view-container:hover {
+    -fx-border-color: #3b82f6; 
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.5), 35, 0, 0, 0);
+    -fx-scale-x: 1.01;
+    -fx-scale-y: 1.01;
 }
 
-/* ScrollPane */
-.scroll-pane {
-  -fx-background-color: transparent;
+/* STYLISH REMOVE BUTTON */
+.remove-button {
+    -fx-background-color: #ef4444; 
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 50;
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
+    -fx-max-width: 36px;
+    -fx-max-height: 36px;
+    -fx-border-color: white;
+    -fx-border-width: 2px;
+    -fx-border-radius: 50;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 8, 0, 0, 2);
+    -fx-transition: all 0.2s;
 }
-.scroll-pane > .viewport {
-  -fx-background-color: transparent;
+.remove-button:hover {
+    -fx-background-color: #dc2626;
+    -fx-scale-x: 1.2;
+    -fx-scale-y: 1.2;
+    -fx-rotate: 90; 
+    -fx-effect: dropshadow(gaussian, rgba(239, 68, 68, 0.6), 15, 0, 0, 0);
+}
+
+/* Standard Buttons */
+.button {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-text-fill: #e2e8f0;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 50; 
+    -fx-border-radius: 50;
+    -fx-border-color: rgba(255,255,255,0.1);
+    -fx-padding: 10 25;
+    -fx-cursor: hand;
+    -fx-transition: all 0.2s;
+}
+.button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-border-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.2), 10, 0, 0, 0);
+}
+
+.button-primary {
+    -fx-background-color: linear-gradient(to right, #2563eb, #3b82f6);
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+}
+
+/* Chat & Inputs */
+.chat-area { -fx-background-radius: 20 0 0 20; }
+.launcher-button {
+    -fx-background-color: #3b82f6;
+    -fx-text-fill: white;
+    -fx-background-radius: 50;
+    -fx-min-width: 60px;
+    -fx-min-height: 60px;
+    -fx-font-size: 24px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 10, 0, 0, 2);
+}
+.launcher-button:hover { -fx-scale-x: 1.1; -fx-scale-y: 1.1; }
+
+.combo-box, .text-field {
+    -fx-background-color: rgba(15, 23, 42, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+}
+.combo-box .cell { -fx-text-fill: white; -fx-background-color: transparent; }
+.history-entry { -fx-background-color: rgba(30,41,59,0.5); -fx-border-radius: 10; -fx-padding: 15; }
+
+/* FIX: ComboBox Popup Styling */
+.combo-box-popup .list-view {
+    -fx-background-color: #0f172a; 
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 2);
+}
+.combo-box-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #cbd5e1;
+    -fx-padding: 5 10;
+}
+.combo-box-popup .list-cell:filled:selected, 
+.combo-box-popup .list-cell:filled:hover {
+    -fx-background-color: #3b82f6; 
+    -fx-text-fill: white;
+}
+
+/* FIX: Chat Log Translucency */
+.text-area {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e2e8f0;
+}
+.text-area .viewport, .text-area .content {
+    -fx-background-color: transparent;
 }

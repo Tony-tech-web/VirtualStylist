@@ -38,3 +38,11 @@ Gender: Male
 Shape: Slim
 Outfit: Slim-fit shirt with chinos
 ---
+ImagePath: C:\Users\Anthony\Pictures\Camera Roll\WIN_20251216_18_59_58_Pro.jpg
+Tags: General/Modern
+Advice: Hello there! It's wonderful to connect with you. Let's explore how we can elevate your personal styl...
+---
+ImagePath: C:\Users\Anthony\Pictures\Camera Roll\WIN_20251216_18_59_58_Pro.jpg
+Tags: Casual/Avant-Garde
+Advice: Stylist Brain Error (403)...
+---
