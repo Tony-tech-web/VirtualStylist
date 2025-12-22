@@ -22,6 +22,8 @@ except ImportError:
 from tests_common import NewOpenCVTests
 
 
+import utils.transport
+import utils.session
 basedir = os.path.abspath(os.path.dirname(__file__))
 
 def load_tests(loader, tests, pattern):

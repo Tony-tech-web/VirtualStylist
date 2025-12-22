@@ -45,6 +45,8 @@ from run_utils import Err, CMakeCache, log, execute
 from run_suite import TestSuite
 from run_android import AndroidTestSuite
 
+import utils.transport
+import utils.session
 epilog = '''
 NOTE:
 Additional options starting with "--gtest_" and "--perf_" will be passed directly to the test executables.

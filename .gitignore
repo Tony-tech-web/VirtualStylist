@@ -4,7 +4,6 @@ out/
 *.class
 
 # Environment variables (SECRETS - DO NOT COMMIT)
-.env
 
 # Audio/Video files
 *.wav
@@ -23,3 +22,5 @@ models_response.json
 # OS files
 .DS_Store
 Thumbs.db
+config.bat
+node_modules
